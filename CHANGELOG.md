@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 - 2026-11-28
+
+### Security
+
+- Link previews no longer fetch unchecked addresses. Baileys built the preview of the first link in an outgoing text with `link-preview-js`, which fetched the page and its `og:image` without any address check, so a link in a message (an AI reply, or any API caller) could make the server request its own network and send the page title back into the chat. Previews are now built by the server itself through the same guard as media and webhooks: http/https only, private, loopback, link-local and cloud-metadata addresses refused after DNS resolution and on every redirect, connection pinned to the resolved address. `FLXW_ALLOW_PRIVATE_URLS` does not apply to previews.
+- `link-preview-js` (GHSA-4gp8-rjrq-ch6q, GHSA-cpjf-6666-r8fx) is no longer installed.
+- Preview pages are read up to 1 MB and images up to 5 MB, with a 3 second timeout. A link without a title, or one that cannot be fetched, is sent without a preview as before.
+
 ## 0.1.2 - 2026-11-10
 
 ### Performance

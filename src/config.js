@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
  * Ayarlar data/config.json'da durur ve panelden değişir.
  * Ortam değişkenleri (FLXW_*) kilitli ayarlar ve ilk kurulum içindir; liste README'de.
  */
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 // Çağrı Merkezi Evolution sürümüne bakar (2.3 altı @lid uyarısı); taklit ettiğimiz API düzeyi.
 export const EVOLUTION_COMPAT = '2.3.0';
 
