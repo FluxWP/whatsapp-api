@@ -15,6 +15,7 @@ import { emit, wantsBase64 } from './webhook.js';
 import { log, baileysLog } from './log.js';
 import { toOgg } from './audio.js';
 import { fetchMediaBuffer } from './url-guard.js';
+import { safeUrlInfo } from './link-preview.js';
 
 /*
  * Bir instance = bir WhatsApp numarası. Evolution'daki adıyla çağrılır (/message/sendText/{instance}).
@@ -134,7 +135,7 @@ export class Instance {
       browser: Browsers.ubuntu('Chrome'),
       markOnlineOnConnect: false, // telefona bildirim gelmeye devam etsin
       syncFullHistory: false,
-      generateHighQualityLinkPreview: true,
+      generateHighQualityLinkPreview: true, // önizleme link-preview.js'ten gelir (send); bu yalnız Baileys varsayılanı
       getMessage: async (key) => {
         const row = await store().msgGet(this.name, key.id);
         return row ? revive(row.data).message : undefined;
@@ -347,7 +348,8 @@ export class Instance {
       await new Promise((ok) => setTimeout(ok, Math.min(delay, 20000)));
     }
     const opts = { quoted: await this.resolveQuoted(quoted) };
-    if (!preview) opts.getUrlInfo = undefined;
+    // Baileys'in kendi önizleyicisi adresi denetlemeden indirir; önizleme yalnız korumalı yoldan çıkar.
+    opts.getUrlInfo = preview ? (text) => safeUrlInfo(text, { upload: sock.waUploadToServer }) : undefined;
     const sent = await sock.sendMessage(jid, content, opts);
     if (sent?.key?.id) {
       this.sentIds.set(sent.key.id, Date.now());

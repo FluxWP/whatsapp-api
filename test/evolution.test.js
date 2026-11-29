@@ -90,6 +90,18 @@ test('webhook set/find', async () => {
   assert.equal(f.json.enabled, true);
 });
 
+test('sendText: bağlantı önizlemesi yalnız korumalı yoldan, linkPreview:false ile kapalı', async () => {
+  const on = await call('POST', '/message/sendText/flx', { number: '905551112233', text: 'bak https://example.org/a' });
+  assert.equal(on.status, 201);
+  assert.equal(typeof sent.at(-1).opts.getUrlInfo, 'function', 'Baileys varsayılanı yerine kendi önizleyicimiz');
+  assert.ok('getUrlInfo' in sent.at(-1).opts);
+  // Yerel adres: önizleyici istek atmadan boş döner.
+  assert.equal(await sent.at(-1).opts.getUrlInfo('http://127.0.0.1:1/'), undefined);
+  const off = await call('POST', '/message/sendText/flx', { number: '905551112233', text: 'bak https://example.org/a', linkPreview: false });
+  assert.equal(off.status, 201);
+  assert.ok('getUrlInfo' in sent.at(-1).opts && sent.at(-1).opts.getUrlInfo === undefined);
+});
+
 test('sendText key.id döner, alıntı ve mention çevrilir', async () => {
   await inst.find('flx').saveMessage({ key: { remoteJid: '905551112233@s.whatsapp.net', fromMe: false, id: 'IN1' }, message: { conversation: 'merhaba' }, messageTimestamp: 1790000000, pushName: 'Ali' });
   const r = await call('POST', '/message/sendText/flx', { number: '905551112233', text: 'selam', quoted: { key: { id: 'IN1' }, message: { conversation: 'merhaba' } }, mentioned: ['905551112233'], linkPreview: false });

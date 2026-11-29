@@ -189,7 +189,7 @@ export async function checkSafeUrl(raw, { allowPrivate = allowPrivateUrls(), loo
   return { url: u, address: addrs[0].address, family: addrs[0].family };
 }
 
-function requestOnce(target, { method = 'GET', headers = {}, body, timeoutMs = 30000, maxBytes = MAX_MEDIA_BYTES }) {
+function requestOnce(target, { method = 'GET', headers = {}, body, timeoutMs = 30000, maxBytes = MAX_MEDIA_BYTES, truncate = false }) {
   const { url, address, family } = target;
   const mod = url.protocol === 'https:' ? https : http;
   // Gövde uzunluğu belli olsun: parçalı (chunked) istek gövdesini bazı PHP/FastCGI kurulumları boş okur.
@@ -220,6 +220,12 @@ function requestOnce(target, { method = 'GET', headers = {}, body, timeoutMs = 3
             aborted = true;
             res.destroy();
             req.destroy();
+            if (truncate) {
+              // Yalnız baş kısmı gereken okuma (sayfa başlığı): sınıra kadar olanı ver, gerisini indirme.
+              chunks.push(chunk.subarray(0, chunk.length - (total - maxBytes)));
+              resolve({ status: res.statusCode || 0, ok: (res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300, headers: res.headers, body: Buffer.concat(chunks), url: url.toString() });
+              return;
+            }
             reject(badUrl('Response too large'));
             return;
           }
@@ -232,6 +238,7 @@ function requestOnce(target, { method = 'GET', headers = {}, body, timeoutMs = 3
             ok: (res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300,
             headers: res.headers,
             body: Buffer.concat(chunks),
+            url: url.toString(),
           });
         });
         res.on('error', (err) => {
@@ -263,6 +270,7 @@ export async function safeRequest(rawUrl, opts = {}) {
       body,
       timeoutMs: opts.timeoutMs ?? 30000,
       maxBytes: opts.maxBytes ?? MAX_MEDIA_BYTES,
+      truncate: !!opts.truncate,
     });
     if ([301, 302, 303, 307, 308].includes(res.status) && res.headers.location) {
       if (hop === MAX_REDIRECTS) throw badUrl('Too many redirects');

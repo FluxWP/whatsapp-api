@@ -8,7 +8,7 @@ Her istekte `apikey: <genel API key>` başlığı. Genel anahtar kurulumda `FLXW
 
 ## Sağlayıcıyı tanıma
 
-`GET /` → `{ version: "2.3.0", clientName: "flx-wpapi", flxwpapi: "0.1.2" }`. Evolution'da `clientName` yoktur ya da farklıdır; `flxwpapi` alanı varsa sunucu ayarları bölümü gösterilir.
+`GET /` → `{ version: "2.3.0", clientName: "flx-wpapi", flxwpapi: "0.1.3" }`. Evolution'da `clientName` yoktur ya da farklıdır; `flxwpapi` alanı varsa sunucu ayarları bölümü gösterilir.
 
 ## Hesap akışı
 
