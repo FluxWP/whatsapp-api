@@ -18,7 +18,7 @@ Altında [Baileys](https://github.com/WhiskeySockets/Baileys) 7 var (değiştiri
 |---|---|
 | Mesaj gönderme | metin (alıntı, mention, link önizleme, "yazıyor…" gecikmesi), görsel, video, belge, sesli mesaj, tepki, düzenleme |
 | Gelen | mesaj (medya base64 ile), tik/okundu, silme, düzenleme, tepki, "yazıyor…", kişi adı/fotoğrafı, bağlantı durumu |
-| Diğer | QR ya da telefon numarasıyla eşleştirme, numara WhatsApp'ta var mı, profil fotoğrafı, grup listesi, okundu işaretleme, geçmiş (findChats/findMessages, varsayılan son 45 gün) |
+| Diğer | QR ya da telefon numarasıyla eşleştirme, numara WhatsApp'ta var mı, profil fotoğrafı, grup listesi, okundu işaretleme, sohbete kaybolan mesaj süresi, geçmiş (findChats/findMessages, varsayılan son 45 gün) |
 | Yok | Evolution'ın Typebot/Chatwoot/RabbitMQ/S3 entegrasyonları, kampanya, Cloud API |
 
 Uçların tam listesi: `src/evolution.js`.
