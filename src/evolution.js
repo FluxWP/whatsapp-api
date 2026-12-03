@@ -255,6 +255,19 @@ router.post('/chat/sendPresence/:instance', auth, wrap(async (req, res) => {
   res.status(201).json({ presence });
 }));
 
+// Kaybolan mesajlar (sohbetin tamamı): expiration saniye; 0 = kapalı. WhatsApp'ın izin verdiği süreler 24 saat, 7 gün, 90 gün.
+const DISAPPEARING = [0, 86400, 604800, 7776000];
+router.post('/chat/updateDisappearing/:instance', auth, wrap(async (req, res) => {
+  const b = req.body || {};
+  const sock = instanceOf(req).need();
+  const jid = toJid(b.number);
+  const exp = Number(b.expiration ?? 0);
+  if (!jid) return fail(res, 400, 'number required');
+  if (!DISAPPEARING.includes(exp)) return fail(res, 400, 'expiration must be one of ' + DISAPPEARING.join(', '));
+  await sock.sendMessage(jid, { disappearingMessagesInChat: exp || false });
+  res.status(201).json({ number: jid, expiration: exp });
+}));
+
 router.post('/chat/fetchProfilePictureUrl/:instance', auth, wrap(async (req, res) => {
   const sock = instanceOf(req).need();
   const jid = toJid(req.body?.number);

@@ -185,6 +185,16 @@ test('whatsappNumbers, profil, grup, okundu, tepki, düzenleme', async () => {
   assert.equal(sent.at(-1).content.edit.id, 'OUT1');
 });
 
+test('kaybolan mesaj süresi ayarlanır, geçersiz süre reddedilir', async () => {
+  const r = await call('POST', '/chat/updateDisappearing/flx', { number: '905551112233', expiration: 86400 });
+  assert.equal(r.status, 201);
+  assert.equal(sent.at(-1).jid, '905551112233@s.whatsapp.net');
+  assert.equal(sent.at(-1).content.disappearingMessagesInChat, 86400);
+  await call('POST', '/chat/updateDisappearing/flx', { number: '905551112233', expiration: 0 });
+  assert.equal(sent.at(-1).content.disappearingMessagesInChat, false);
+  assert.equal((await call('POST', '/chat/updateDisappearing/flx', { number: '905551112233', expiration: 3600 })).status, 400);
+});
+
 test('durum güncellemesi Evolution adıyla', async () => {
   const { proto } = await import('baileys');
   assert.equal(proto.WebMessageInfo.Status[3], 'DELIVERY_ACK');
