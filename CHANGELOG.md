@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-12-03
+
+### Added
+
+- `POST /chat/updateDisappearing/{instance}` with `{ "number", "expiration" }` turns disappearing messages on or off for a whole chat (both sides). `expiration` is in seconds: 86400 (24 hours), 604800 (7 days), 7776000 (90 days) or 0 (off). Evolution API has no such endpoint for one-to-one chats; Flux Chat uses it for staff chats.
+
 ## 0.1.3 - 2026-11-28
 
 ### Security

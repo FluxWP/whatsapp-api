@@ -18,7 +18,7 @@ It runs on [Baileys](https://github.com/WhiskeySockets/Baileys) 7, used unmodifi
 |---|---|
 | Sending | text (quote, mention, link preview, "typing…" delay), image, video, document, voice note, reaction, edit |
 | Incoming | messages (media as base64), delivered/read ticks, deletes, edits, reactions, "typing…", contact name/photo, connection state |
-| Other | pairing by QR or phone number, "is this number on WhatsApp", profile photo, group list, mark as read, history (findChats/findMessages, last 45 days by default) |
+| Other | pairing by QR or phone number, "is this number on WhatsApp", profile photo, group list, mark as read, disappearing messages per chat, history (findChats/findMessages, last 45 days by default) |
 | Not included | Evolution's Typebot/Chatwoot/RabbitMQ/S3 integrations, campaigns, Cloud API |
 
 The full endpoint list is in `src/evolution.js`.
