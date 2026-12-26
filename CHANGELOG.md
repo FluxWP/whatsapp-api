@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-26
+
+### Fixed
+
+- `POST /chat/whatsappNumbers/{instance}` returns `lid` again. Baileys 7 dropped it from the number check, so the field was always empty. Flux Chat compares it with a hidden chat's identity to match the number the person gave. A `…@lid` entry in `numbers` returns the phone number when this account already knows it.
+
 ## 0.2.0 - 2026-12-03
 
 ### Added

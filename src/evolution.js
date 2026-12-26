@@ -278,17 +278,38 @@ router.post('/chat/fetchProfilePictureUrl/:instance', auth, wrap(async (req, res
   res.json({ wuid: jid, profilePictureUrl: url || null });
 }));
 
+// Baileys 7: onWhatsApp no longer returns the @lid identity; it is asked separately (stored mapping first, then WhatsApp).
+async function lidsOf(sock, jids) {
+  const map = sock.signalRepository?.lidMapping;
+  if (!map || !jids.length) return new Map();
+  try {
+    const pairs = (await map.getLIDsForPNs(jids)) || [];
+    return new Map(pairs.map((p) => [jidUser(p.pn), jidUser(p.lid) + '@lid']));
+  } catch {
+    return new Map(); // the number check itself still answers
+  }
+}
+const jidUser = (s) => String(s || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+
 router.post('/chat/whatsappNumbers/:instance', auth, wrap(async (req, res) => {
   const sock = instanceOf(req).need();
   const nums = (req.body?.numbers || []).map(String);
-  const found = nums.length ? (await sock.onWhatsApp(...nums.map((n) => toJid(n)))) || [] : [];
-  const digits = (s) => String(s).split('@')[0].replace(/\D/g, '');
-  res.json(
-    nums.map((n) => {
-      const f = found.find((x) => digits(x.jid) === digits(n) || (x.lid && digits(x.lid) === digits(n)));
-      return { exists: !!f?.exists, jid: f?.jid || toJid(n), number: n, lid: f?.lid || undefined };
-    }),
-  );
+  const jids = nums.map((n) => toJid(n));
+  const phones = jids.filter((j) => j && !j.endsWith('@lid'));
+  const found = phones.length ? (await sock.onWhatsApp(...phones)) || [] : [];
+  const lids = await lidsOf(sock, found.filter((x) => x.exists).map((x) => jidUser(x.jid) + '@s.whatsapp.net'));
+  const out = [];
+  for (const [i, n] of nums.entries()) {
+    if (jids[i]?.endsWith('@lid')) {
+      // A hidden identity: its number only when this account already knows it.
+      const pn = jidUser(await sock.signalRepository?.lidMapping?.getPNForLID?.(jids[i]).catch(() => ''));
+      out.push({ exists: !!pn, jid: pn ? pn + '@s.whatsapp.net' : jids[i], number: n, lid: jids[i] });
+      continue;
+    }
+    const f = found.find((x) => jidUser(x.jid) === jidUser(n));
+    out.push({ exists: !!f?.exists, jid: f?.jid || jids[i], number: n, lid: (f && lids.get(jidUser(f.jid))) || undefined });
+  }
+  res.json(out);
 }));
 
 router.post('/chat/getBase64FromMediaMessage/:instance', auth, wrap(async (req, res) => {
