@@ -41,6 +41,10 @@ function fakeSock() {
     async sendPresenceUpdate() {},
     async readMessages(keys) { sent.push({ read: keys }); },
     async onWhatsApp(...jids) { return jids.filter((j) => j.startsWith('90')).map((j) => ({ jid: j, exists: true })); },
+    signalRepository: { lidMapping: {
+      async getLIDsForPNs(pns) { return pns.includes('905551112233@s.whatsapp.net') ? [{ pn: '905551112233@s.whatsapp.net', lid: '777000111@lid' }] : null; },
+      async getPNForLID(lid) { return lid === '777000111@lid' ? '905551112233:0@s.whatsapp.net' : null; },
+    } },
     async profilePictureUrl() { return 'https://pps.whatsapp.net/x.jpg'; },
     async groupFetchAllParticipating() { return { 'g1@g.us': { id: 'g1@g.us', subject: 'Ekip', participants: [] } }; },
   };
@@ -175,6 +179,9 @@ test('findMessages / findChats', async () => {
 test('whatsappNumbers, profil, grup, okundu, tepki, düzenleme', async () => {
   const w = await call('POST', '/chat/whatsappNumbers/flx', { numbers: ['905551112233', '15550001'] });
   assert.deepEqual(w.json.map((x) => x.exists), [true, false]);
+  assert.deepEqual(w.json.map((x) => x.lid), ['777000111@lid', undefined]);
+  const h = await call('POST', '/chat/whatsappNumbers/flx', { numbers: ['777000111@lid', '888@lid'] });
+  assert.deepEqual(h.json.map((x) => [x.exists, x.jid]), [[true, '905551112233@s.whatsapp.net'], [false, '888@lid']]);
   assert.equal((await call('POST', '/chat/fetchProfilePictureUrl/flx', { number: '905551112233' })).json.profilePictureUrl, 'https://pps.whatsapp.net/x.jpg');
   const g = await call('GET', '/group/fetchAllGroups/flx?getParticipants=false');
   assert.equal(g.json[0].subject, 'Ekip');
